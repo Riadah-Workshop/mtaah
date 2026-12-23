@@ -1,0 +1,23 @@
+# أسرار وملفات لا تُرفع أبدًا
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+# أرشيف المشروع القديم ومخرجات البناء
+*.apk
+*.aab
+*.ipa
+*.zip
+_chat.txt
+node_modules/
+build/
+dist/
+.gradle/
+.idea/
+.DS_Store
