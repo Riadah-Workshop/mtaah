@@ -1,0 +1,53 @@
+name: الفحص
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: web } }
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: mtaah, POSTGRES_PASSWORD: mtaah, POSTGRES_DB: mtaah_e2e }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U mtaah" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npx next typegen && npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo export --platform android --platform ios
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { POSTGRES_PASSWORD: ci-only, DOMAIN: localhost, APP_URL: "http://localhost:3000", AUTH_SECRET: ci-only-secret-0123456789abcdef }
+    steps:
+      - uses: actions/checkout@v5
+      - run: printf 'APP_URL=%s\nAUTH_SECRET=%s\n' "$APP_URL" "$AUTH_SECRET" > web/.env
+      - run: docker compose -f deploy/compose.yml up -d --build --wait db web
+      - run: docker compose -f deploy/compose.yml exec -T web node -e "fetch('http://127.0.0.1:3000/api/v1/home').then(async r=>{const b=await r.json();if(b.totals.governorates!==14)process.exit(1)})"
+      - if: failure()
+        run: docker compose -f deploy/compose.yml logs

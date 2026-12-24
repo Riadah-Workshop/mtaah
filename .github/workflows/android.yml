@@ -1,0 +1,26 @@
+name: نسخة أندرويد تجريبية
+# تُنتج ملف APK للتجربة على جهازك. نسخة Google Play تُبنى عبر EAS (انظر docs/deployment.md).
+on:
+  workflow_dispatch:
+    inputs:
+      api_url: { description: "عنوان الموقع المنشور (https)", required: true, default: "https://example.com" }
+permissions: { contents: read }
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: mobile } }
+    env: { EXPO_PUBLIC_API_URL: "${{ inputs.api_url }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon
+        working-directory: mobile/android
+      - uses: actions/upload-artifact@v5
+        with: { name: mtaah-apk, path: mobile/android/app/build/outputs/apk/release/*.apk, retention-days: 30 }
