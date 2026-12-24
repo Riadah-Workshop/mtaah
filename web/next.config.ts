@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
     root: repoRoot,
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
+  // www يُحوَّل إلى النطاق الأصلي أيًا كان الخادم الوسيط
+  redirects: async () => [
+    { source: "/:path*", has: [{ type: "host", value: "www\\.(?<domain>.+)" }], destination: "https://:domain/:path*", permanent: true },
+  ],
   headers: async () => [
     {
       source: "/(.*)",

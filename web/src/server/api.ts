@@ -9,6 +9,9 @@ type Ctx<P, U> = { req: Request; params: P; user: U; url: URL; ip: string };
 type RouteArgs<P> = { params: Promise<P> };
 type Handler<P, U> = (ctx: Ctx<P, U>) => Promise<unknown>;
 
+/** يُرفض الطلب الضخم قبل قراءته في الذاكرة. أكبر طلب مسموح صورة من 15 ميغابايت. */
+const MAX_BODY = 16 * 1024 * 1024;
+
 /** آخر عنوان أضافه الخادم الوسيط؛ ما قبله قد يكتبه الزائر بنفسه. */
 export const clientIp = (h: Headers) => h.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "local";
 
@@ -21,6 +24,7 @@ function wrap<P, U>(resolve: (user: SessionUser | null) => U, handler: Handler<P
       const mutating = req.method !== "GET";
       const origin = req.headers.get("origin");
       if (mutating && origin && origin !== env.APP_URL && !origin.startsWith("mtaah://")) throw forbidden("مصدر الطلب غير موثوق");
+      if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) throw new ApiError(413, "too_large", "حجم الملف أكبر من المسموح");
       const ip = clientIp(req.headers);
       const sessionUser = await userFromHeaders(req.headers);
       const user = resolve(sessionUser);

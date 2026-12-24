@@ -2,9 +2,56 @@
 
 # النشر
 
-## 1. الموقع والخادم
+## 1. الموقع والخادم على Hostinger وCoolify
 
-يلزم خادم Linux فيه Docker (يكفي للبداية 2 معالج و4 غيغابايت ذاكرة)، ونطاق يشير سجلّا A له ولـ`www` إلى الخادم.
+هذه هي الطريقة المعتمدة. كلها من المتصفح، ولا تحتاج حاسوبًا.
+
+**الخادم**
+
+1. اشترِ من Hostinger خطة **KVM 2** (معالجان و8 غيغابايت ذاكرة و100 غيغابايت)، واختر القالب **Ubuntu 24.04 with Coolify**.
+2. افتح لوحة Coolify فور انتهاء التجهيز، وأنشئ حساب المدير **مباشرة**: أول من يصل إلى صفحة التسجيل يملك الخادم. العنوان `http://IP:3000` بحسب دليل Hostinger، وإن لم يفتح فجرّب `http://IP:8000`. ثم اختر **Localhost**.
+
+**النطاق**
+
+3. في إعدادات DNS للنطاق أضف سجلّي A، الأول باسم `@` والثاني باسم `www`، وقيمة كل منهما IP الخادم.
+
+**ربط GitHub**
+
+4. في Coolify: **Sources** ثم **New source** ثم **GitHub App**. اكتب في Organization: `Riadah-Workshop`، ثم **Continue** ثم **Register with GitHub** ثم **Create GitHub App**.
+5. اضغط **Install repositories**، واختر **Only select repositories** ثم `mtaah` فقط.
+
+**النشر**
+
+6. افتح مشروعًا جديدًا، ثم **+ New** ثم **Private Repository (with GitHub App)**، واختر `mtaah` والفرع `main`.
+7. اضبط القيم التالية:
+
+| الحقل | القيمة |
+| --- | --- |
+| Build Pack | `Docker Compose` |
+| Base Directory | `/` |
+| Docker Compose Location | `/deploy/coolify.yml` |
+| Domains لخدمة `web` | `https://النطاق:3000,https://www.النطاق:3000` |
+| المتغير `APP_URL` | `https://النطاق` من دون `:3000` ومن دون `/` في آخره |
+
+الرقم 3000 يدل Coolify على المنفذ الداخلي فقط، ولا يظهر للزوار. اترك نطاقات بقية الخدمات فارغة. كلمة مرور القاعدة ومفتاح الجلسات يتولدان وحدهما.
+
+8. اضغط **Deploy**. بعدها ينشر Coolify كل تعديل يصل إلى `main` تلقائيًا.
+
+**تعيين المدير:** أنشئ حسابك من الموقع، ثم افتح **Terminal** في Coolify، واختر الحاوية `tools`، واكتب:
+
+<div dir="ltr">
+
+```bash
+npm run db:admin -- you@example.com
+```
+
+</div>
+
+**النسخ الاحتياطي:** تُحفظ يوميًا نسخة من القاعدة على الخادم نفسه، وتبقى آخر سبع نسخ. هذا لا يحمي من تلف الخادم، فتأكد من تفعيل نسخ Hostinger الأسبوعية للخادم كله.
+
+### بديل: خادم Linux فيه Docker من دون Coolify
+
+يكفي معالجان و4 غيغابايت ذاكرة، ونطاق يشير سجلّا A له ولـ`www` إلى الخادم.
 
 <div dir="ltr">
 
@@ -12,27 +59,14 @@
 git clone <repo> && cd mtaah
 cp web/.env.example web/.env      # املأ القيم
 docker compose --env-file web/.env -f deploy/compose.yml up -d --build
-```
-
-</div>
-
-شهادة HTTPS تصدر وتتجدد وحدها. للتحديث: `git pull` ثم الأمر الأخير نفسه.
-
-**تعيين المدير:** أنشئ حسابك من الموقع أولًا، ثم:
-
-<div dir="ltr">
-
-```bash
 docker compose --env-file web/.env -f deploy/compose.yml run --rm setup npm run db:admin -- you@example.com
 ```
 
 </div>
 
-**النسخ الاحتياطي:** تُحفظ يوميًا نسخة من القاعدة، وتبقى آخر سبع نسخ في وحدة `backups`. انسخها، ومعها وحدة `uploads`، إلى مكان خارج الخادم.
-
 ## 2. المفاتيح
 
-كل القيم في `web/.env`. زر كل خدمة يظهر في الموقع والتطبيق بعد ملء مفتاحيها.
+تُكتب في صفحة **Environment Variables** في Coolify (أو في `web/.env` من دونه)، ثم يُعاد النشر. زر كل خدمة يظهر في الموقع والتطبيق بعد ملء مفتاحيها.
 
 | الخدمة | من أين | عنوان الرجوع (Redirect URI) |
 | --- | --- | --- |
@@ -42,7 +76,7 @@ docker compose --env-file web/.env -f deploy/compose.yml run --rm setup npm run 
 
 - `APPLE_CLIENT_SECRET` رمز JWT يُولَّد من المفتاح ويُجدَّد قبل ستة أشهر.
 - صفحة حذف البيانات التي يطلبها Facebook وGoogle Play: `/delete-account`، وسياسة الخصوصية: `/privacy`.
-- **البريد:** `SMTP_URL` بصيغة `smtps://user:pass@host:465`. من دونه لا يعمل تأكيد البريد ولا استعادة كلمة المرور، فلا تفتح التسجيل للعموم قبله.
+- **البريد:** `SMTP_URL` بصيغة `smtps://user:pass@host:465`، و`SMTP_FROM` عنوان المرسل. من دونه لا يعمل تأكيد البريد ولا استعادة كلمة المرور، فلا تفتح التسجيل للعموم قبله.
 
 ## 3. التطبيقان
 
@@ -61,7 +95,7 @@ npx eas-cli@latest submit --platform all
 </div>
 
 - **الإشعارات على أندرويد:** أنشئ مشروع Firebase وارفع `google-services.json` كمتغير ملف باسم `GOOGLE_SERVICES_JSON`، ومفتاح FCM V1 عبر `eas credentials`.
-- **فتح روابط الموقع في التطبيق:** ضع `APPLE_TEAM_ID` و`ANDROID_CERT_SHA256` (من Play Console، قسم App signing) في `web/.env`.
+- **فتح روابط الموقع في التطبيق:** اكتب `APPLE_TEAM_ID` و`ANDROID_CERT_SHA256` (من Play Console، قسم App signing) مع بقية المفاتيح.
 - **نسخة تجربة سريعة:** من تبويب Actions في GitHub شغّل «نسخة أندرويد تجريبية».
 
 </div>
