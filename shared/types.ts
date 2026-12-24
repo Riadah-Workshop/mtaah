@@ -13,7 +13,7 @@ export type ListingCard = {
 export type Seller = { id: string; name: string; image: string | null; joinedAt: string; activeListings: number; rating: number | null; ratingCount: number };
 export type ListingDetail = ListingCard & {
   description: string; photos: Photo[]; attributes: { key: string; label: string; value: string }[]; rawAttributes: Record<string, string | number>;
-  placeIds: string[]; hasPhone: boolean; whatsapp: boolean; seller: Seller; isOwner: boolean;
+  placeIds: string[]; hasPhone: boolean; /** لصاحب الإعلان فقط، ليعدّله */ phone: string | null; whatsapp: boolean; seller: Seller; isOwner: boolean;
 };
 export type Page<T> = { items: T[]; nextCursor: string | null };
 export type ConversationItem = {

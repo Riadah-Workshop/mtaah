@@ -14,7 +14,8 @@
     "db:setup": "tsx scripts/setup-db.ts",
     "db:demo": "tsx scripts/demo-data.ts",
     "db:admin": "tsx scripts/make-admin.ts",
-    "jobs:cleanup": "tsx scripts/cleanup.ts"
+    "jobs:cleanup": "tsx scripts/cleanup.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@better-auth/expo": "^1.7.32",
@@ -33,7 +34,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@electric-sql/pglite": "^0.6.4",
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
     "@types/nodemailer": "^8.0.2",
@@ -47,5 +50,10 @@
     "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@axe-core/playwright": {
+      "playwright-core": "1.63.0"
+    }
   }
 }

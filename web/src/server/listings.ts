@@ -117,7 +117,7 @@ export async function getListing(id: number, viewer: { id: string; role: string 
   return {
     ...card, description: row.description, photos: photos.map(toPhoto), rawAttributes: row.attributes,
     attributes: fields.filter((f) => row.attributes[f.key] !== undefined).map((f) => ({ key: f.key, label: f.label, value: showValue(f, row.attributes[f.key]) })),
-    placeIds: [row.governorateId, row.cityId, row.areaId].filter((x) => x !== null), hasPhone: Boolean(row.phone), whatsapp: row.whatsapp, seller, isOwner,
+    placeIds: [row.governorateId, row.cityId, row.areaId].filter((x) => x !== null), hasPhone: Boolean(row.phone), phone: isOwner ? row.phone : null, whatsapp: row.whatsapp, seller, isOwner,
   };
 }
 

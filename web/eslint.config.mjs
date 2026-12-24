@@ -5,6 +5,8 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // تحميل كامل مقصود بعد الدخول والخروج، حتى يعيد الخادم رسم الصفحة بهوية المستخدم الجديدة
+  { rules: { "@next/next/no-location-assign-relative-destination": "off" } },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
