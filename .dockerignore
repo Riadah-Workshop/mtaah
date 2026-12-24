@@ -7,3 +7,5 @@
 mobile
 docs
 **/test-results
+web/tests
+web/e2e
