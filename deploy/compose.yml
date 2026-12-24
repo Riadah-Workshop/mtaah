@@ -1,0 +1,57 @@
+# التشغيل: docker compose --env-file web/.env -f deploy/compose.yml up -d --build
+name: mtaah
+
+x-app: &app
+  env_file: ../web/.env
+  environment: &env
+    DATABASE_URL: postgres://mtaah:${POSTGRES_PASSWORD:?اكتب POSTGRES_PASSWORD في web/.env}@db:5432/mtaah
+  volumes: [uploads:/data/uploads]
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: mtaah, POSTGRES_DB: mtaah, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U mtaah"], interval: 5s, retries: 20 }
+    restart: unless-stopped
+
+  setup:
+    <<: *app
+    build: &build { context: .., dockerfile: deploy/Dockerfile, target: tools, args: { S3_PUBLIC_URL: "${S3_PUBLIC_URL:-}" } }
+    image: mtaah-tools
+    restart: "no"
+    depends_on: { db: { condition: service_healthy } }
+
+  web:
+    <<: *app
+    build: { <<: *build, target: web }
+    image: mtaah-web
+    depends_on: { setup: { condition: service_completed_successfully } }
+
+  # يحذف كل يوم الصور التي رُفعت ولم يُنشر إعلانها
+  cleanup:
+    <<: *app
+    image: mtaah-tools
+    command: ["sh", "-c", "while sleep 86400; do npm run -s jobs:cleanup; done"]
+    depends_on: { setup: { condition: service_completed_successfully } }
+
+  # نسخة احتياطية يومية من القاعدة باسم يوم الأسبوع، فتبقى آخر سبع نسخ. انسخها إلى خارج الخادم أيضًا.
+  backup:
+    image: postgres:17-alpine
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: [backups:/backups]
+    command: ["sh", "-c", "while true; do pg_dump -h db -U mtaah -Fc -f /backups/new.dump mtaah && mv /backups/new.dump /backups/mtaah-day$$(date +%u).dump; sleep 86400; done"]
+    depends_on: { setup: { condition: service_completed_successfully } }
+    restart: unless-stopped
+
+  # يصدر شهادة HTTPS ويجددها تلقائيًا
+  proxy:
+    image: caddy:2-alpine
+    environment: { DOMAIN: "${DOMAIN:?اكتب DOMAIN في web/.env}" }
+    ports: ["80:80", "443:443"]
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, caddy:/data]
+    depends_on: [web]
+    restart: unless-stopped
+
+volumes: { db: {}, uploads: {}, backups: {}, caddy: {} }

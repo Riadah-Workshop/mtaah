@@ -1,0 +1,9 @@
+**/node_modules
+**/.next
+**/.uploads
+**/.env
+**/.env.*
+.git
+mobile
+docs
+**/test-results
