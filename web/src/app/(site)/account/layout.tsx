@@ -9,7 +9,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
   const mine = await me(await requireUser("/account"));
   return (
     <div className="wrap grid gap-6 pt-6 md:grid-cols-[15rem_1fr] md:pt-10">
-      <aside>
+      <aside className="min-w-0">
         <div className="mb-3 flex items-center gap-3">
           <Avatar name={mine.name} image={mine.image} className="size-14 text-2xl" />
           <div className="min-w-0"><p className="truncate font-display text-lg font-semibold">{mine.name}</p><p dir="ltr" className="truncate text-end text-sm text-muted">{mine.email}</p></div>

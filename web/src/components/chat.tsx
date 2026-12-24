@@ -28,12 +28,12 @@ export function Chat({ initial }: { initial: ConversationDetail }) {
     void run(async () => { await api(`/conversations/${chat.id}`, "POST", { body: text }); setBody(""); await refresh(); });
   }
   return (
-    <section aria-label={`محادثة مع ${chat.peer.name}`} className="flex h-[calc(100dvh-5rem)] min-h-0 flex-col bg-surface max-md:-mb-12 md:h-full md:card md:overflow-hidden">
+    <section aria-label={`محادثة مع ${chat.peer.name}`} className="flex h-[calc(100dvh-5rem)] min-h-0 min-w-0 flex-col bg-surface max-md:-mb-12 md:h-full md:card md:overflow-hidden">
       <header className="flex items-center gap-3 border-b px-3 py-2">
         <Link href="/messages" aria-label="كل المحادثات" className="grid size-11 place-items-center rounded-full hover:bg-soft md:hidden"><ChevronRight /></Link>
         <Link href={`/user/${chat.peer.id}`} className="flex min-w-0 flex-1 items-center gap-3"><Avatar name={chat.peer.name} image={chat.peer.image} /><strong className="truncate">{chat.peer.name}</strong></Link>
-        {chat.canReview && <ReviewButton sellerId={chat.peer.id} />}
-        <BlockButton key={String(chat.blocked)} id={chat.peer.id} blocked={chat.blocked} className="btn btn-line px-3 text-sm" />
+        {chat.canReview && <ReviewButton sellerId={chat.peer.id} compact />}
+        <BlockButton key={String(chat.blocked)} id={chat.peer.id} blocked={chat.blocked} compact />
       </header>
       <Link href={`/listing/${chat.listing.id}`} className="flex items-center gap-3 border-b bg-soft px-4 py-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -50,7 +50,7 @@ export function Chat({ initial }: { initial: ConversationDetail }) {
               <div className={`flex ${m.mine ? "justify-start" : "justify-end"}`}>
                 <div className={`max-w-[80%] rounded-2xl px-4 py-2 ${m.mine ? "rounded-ss-md bg-fill text-white" : "rounded-se-md bg-soft"}`}>
                   <p className="break-words whitespace-pre-line">{m.body}</p>
-                  <p className={`mt-0.5 flex items-center gap-1 text-xs ${m.mine ? "text-white/85" : "text-muted"}`}><span suppressHydrationWarning>{clock(m.createdAt)}</span>{m.mine && (m.read ? <CheckCheck className="size-4" aria-label="قُرئت" /> : <Check className="size-4" aria-label="أُرسلت" />)}</p>
+                  <p className={`mt-0.5 flex items-center gap-1 text-xs ${m.mine ? "text-white" : "text-muted"}`}><span suppressHydrationWarning>{clock(m.createdAt)}</span>{m.mine && (m.read ? <CheckCheck className="size-4" aria-label="قُرئت" /> : <Check className="size-4" aria-label="أُرسلت" />)}</p>
                 </div>
               </div>
             </div>

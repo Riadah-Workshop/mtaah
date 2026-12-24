@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { execFileSync } from "node:child_process";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
@@ -109,6 +110,30 @@ test("خفض السعر ينبّه من أضافه إلى مفضلته", async (
   await expect(seller).toHaveURL(url);
   await buyer.goto("/account/notifications");
   await expect(buyer.getByText("انخفض سعر إعلان في مفضلتك")).toBeVisible();
+});
+
+test("صفحات الحساب والإدارة سليمة الوصول على الجوال وبالوضعين", async () => {
+  test.setTimeout(120_000);
+  await buyer.goto("/messages");
+  const chat = await buyer.getByRole("link", { name: /بائع التجربة/ }).getAttribute("href");
+  const visit = async (page: Page, paths: string[]) => {
+    for (const [i, path] of paths.entries()) {
+      await page.setViewportSize(i % 2 ? { width: 1280, height: 900 } : { width: 360, height: 740 });
+      await page.emulateMedia({ colorScheme: i % 3 ? "light" : "dark" });
+      await page.goto(path);
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `تمرير أفقي في ${path}`).toBeLessThanOrEqual(0);
+      await page.setViewportSize({ width: 360, height: 740 });
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `تمرير أفقي في ${path} على الجوال`).toBeLessThanOrEqual(0);
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      expect.soft(violations.map((v) => `${path} ${v.id}: ${v.nodes[0].target.join(" ")}`)).toEqual([]);
+    }
+  };
+  await Promise.all([
+    visit(buyer, [url, "/", "/search", "/account/favorites", "/account/searches", "/account/notifications", chat!, "/messages"]),
+    visit(seller, ["/account", url, "/post", `/post?edit=${url.split("/").pop()}`, "/account/settings", "/account/blocked"]),
+    visit(admin, ["/admin", "/admin/listings", "/admin/reports", "/admin/users", "/admin/categories", "/admin/contact", "/admin/broadcast", "/admin/log"]),
+  ]);
+  for (const page of [buyer, seller, admin]) await page.setViewportSize({ width: 1280, height: 900 });
 });
 
 test("بلاغ المشتري يصل إلى المدير فيرفض الإعلان ويختفي", async ({ browser }) => {

@@ -23,7 +23,7 @@ export function Gallery({ photos, title }: { photos: Photo[]; title: string }) {
     <div>
       <div className="relative overflow-hidden bg-deep md:rounded-3xl">
         <div
-          ref={strip} className="flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] md:aspect-[16/10]"
+          ref={strip} tabIndex={0} role="group" aria-label="صور الإعلان" className="flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] md:aspect-[16/10]"
           onScroll={(e) => { const el = e.currentTarget; const i = Math.round(Math.abs(el.scrollLeft) / el.clientWidth); if (i !== at) setAt(i); }}
         >
           {photos.map((p, i) => (
