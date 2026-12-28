@@ -11,9 +11,18 @@
 1. اشترِ من Hostinger خطة **KVM 2** (معالجان و8 غيغابايت ذاكرة و100 غيغابايت)، واختر القالب **Ubuntu 24.04 with Coolify**.
 2. افتح لوحة Coolify فور انتهاء التجهيز، وأنشئ حساب المدير **مباشرة**: أول من يصل إلى صفحة التسجيل يملك الخادم. العنوان `http://IP:3000` بحسب دليل Hostinger، وإن لم يفتح فجرّب `http://IP:8000`. ثم اختر **Localhost**.
 
-**النطاق**
+**النطاق `mtaah.sy`**
 
-3. في إعدادات DNS للنطاق أضف سجلّي A، الأول باسم `@` والثاني باسم `www`، وقيمة كل منهما IP الخادم.
+3. بعد تفعيل النطاق اطلب من الشركة التي سجّلته، أو أضف بنفسك في لوحة DNS لديها، السجلّين التاليين:
+
+| النوع | الاسم | القيمة |
+| --- | --- | --- |
+| A | `@` | IP الخادم |
+| A | `www` | IP الخادم |
+
+لا تضف سجل AAAA. إن كانت الشركة لا تدير السجلات وتقبل خوادم أسماء (Nameservers) فقط، فاستعمل خدمة DNS خارجية وأعطِ الشركة خوادمها. وانتظر حتى يفتح `http://mtaah.sy` صفحة من الخادم قبل الخطوة 8، لأن شهادة HTTPS لا تصدر قبل ذلك.
+
+شهادة HTTPS لنطاق ‎`.sy` تصدر من Let's Encrypt، وهي ما يستعمله Coolify تلقائيًا، وقد [أكد مستخدم ذلك في آب 2025](https://community.letsencrypt.org/t/le-certificates-for-sy-domains/240765). أما [ZeroSSL فلا تصدر شهادات لهذا النطاق](https://help.zerossl.com/hc/en-us/articles/360060119833)، فلا تخترها.
 
 **ربط GitHub**
 
@@ -30,8 +39,8 @@
 | Build Pack | `Docker Compose` |
 | Base Directory | `/` |
 | Docker Compose Location | `/deploy/coolify.yml` |
-| Domains لخدمة `web` | `https://النطاق:3000,https://www.النطاق:3000` |
-| المتغير `APP_URL` | `https://النطاق` من دون `:3000` ومن دون `/` في آخره |
+| Domains لخدمة `web` | `https://mtaah.sy:3000,https://www.mtaah.sy:3000` |
+| المتغير `APP_URL` | `https://mtaah.sy` من دون `:3000` ومن دون `/` في آخره |
 
 الرقم 3000 يدل Coolify على المنفذ الداخلي فقط، ولا يظهر للزوار. اترك نطاقات بقية الخدمات فارغة. كلمة مرور القاعدة ومفتاح الجلسات يتولدان وحدهما.
 
@@ -70,13 +79,13 @@ docker compose --env-file web/.env -f deploy/compose.yml run --rm setup npm run 
 
 | الخدمة | من أين | عنوان الرجوع (Redirect URI) |
 | --- | --- | --- |
-| Google | console.cloud.google.com، نوع Web application | `https://النطاق/api/auth/callback/google` |
-| Facebook | developers.facebook.com، منتج Facebook Login | `https://النطاق/api/auth/callback/facebook` |
-| Apple | developer.apple.com، من Service ID ومفتاح Sign in with Apple | `https://النطاق/api/auth/callback/apple` |
+| Google | console.cloud.google.com، نوع Web application | `https://mtaah.sy/api/auth/callback/google` |
+| Facebook | developers.facebook.com، منتج Facebook Login | `https://mtaah.sy/api/auth/callback/facebook` |
+| Apple | developer.apple.com، من Service ID ومفتاح Sign in with Apple | `https://mtaah.sy/api/auth/callback/apple` |
 
 - `APPLE_CLIENT_SECRET` رمز JWT يُولَّد من المفتاح ويُجدَّد قبل ستة أشهر.
 - صفحة حذف البيانات التي يطلبها Facebook وGoogle Play: `/delete-account`، وسياسة الخصوصية: `/privacy`.
-- **البريد:** `SMTP_URL` بصيغة `smtps://user:pass@host:465`، و`SMTP_FROM` عنوان المرسل. من دونه لا يعمل تأكيد البريد ولا استعادة كلمة المرور، فلا تفتح التسجيل للعموم قبله.
+- **البريد:** `SMTP_URL` بصيغة `smtps://user:pass@host:465`، و`SMTP_FROM` عنوان المرسل، مثل `متاح <no-reply@mtaah.sy>`، بعد إضافة سجلات SPF وDKIM التي يعطيها مزود البريد إلى النطاق. من دونه لا يعمل تأكيد البريد ولا استعادة كلمة المرور، فلا تفتح التسجيل للعموم قبله.
 
 ## 3. التطبيقان
 
@@ -87,7 +96,7 @@ docker compose --env-file web/.env -f deploy/compose.yml run --rm setup npm run 
 ```bash
 cd mobile
 npx eas-cli@latest init
-npx eas-cli@latest env:create     # EXPO_PUBLIC_API_URL=https://النطاق و EAS_PROJECT_ID
+npx eas-cli@latest env:create     # EXPO_PUBLIC_API_URL=https://mtaah.sy و EAS_PROJECT_ID
 npx eas-cli@latest build --platform all --profile production
 npx eas-cli@latest submit --platform all
 ```

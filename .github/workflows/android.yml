@@ -3,7 +3,7 @@ name: نسخة أندرويد تجريبية
 on:
   workflow_dispatch:
     inputs:
-      api_url: { description: "عنوان الموقع المنشور (https)", required: true, default: "https://example.com" }
+      api_url: { description: "عنوان الموقع المنشور (https)", required: true, default: "https://mtaah.sy" }
 permissions: { contents: read }
 
 jobs:
