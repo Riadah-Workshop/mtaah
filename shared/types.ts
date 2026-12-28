@@ -26,3 +26,6 @@ export type NotificationItem = { id: string; type: string; title: string; body: 
 export type Me = { id: string; name: string; email: string; image: string | null; phone: string | null; role: string; unreadMessages: number; unreadNotifications: number };
 export type Home = { trending: ListingCard[]; latest: Page<ListingCard>; free: ListingCard[]; totals: { listings: number; governorates: number } };
 export type Review = { id: string; author: string; rating: number; comment: string; createdAt: string };
+/** سعر الوحدة (المتر أو الدونم) في الإعلانات المعروضة. null عندما لا تكفي الإعلانات. */
+export type ValueEstimate = { currency: Currency; place: string; low: number; mid: number; high: number; listings: number };
+export type MarketValue = { place: string; governorateId: string; unit: 1 | 1000; estimates: ValueEstimate[] };

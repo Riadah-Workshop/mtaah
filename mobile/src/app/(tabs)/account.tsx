@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { Ban, Bell, ChevronLeft, FileText, Heart, LogOut, MessageSquare, Search, Settings, ShieldCheck, TrendingUp, type LucideIcon } from "lucide-react-native";
+import { Ban, Bell, ChevronLeft, FileText, Heart, LogOut, MessageSquare, Scale, Search, Settings, ShieldCheck, TrendingUp, type LucideIcon } from "lucide-react-native";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatNumber, formatPrice } from "@shared/format";
@@ -57,6 +57,7 @@ export default function AccountScreen() {
       <Card style={{ gap: 0, paddingVertical: 6 }}>
         {signedIn && [row(Bell, "الإشعارات", go("/account/notifications"), me?.unreadNotifications), row(Heart, "المفضلة", go("/account/favorites")), row(Search, "تنبيهات البحث", go("/account/searches")), row(Ban, "المحظورون", go("/account/blocked")), row(Settings, "الإعدادات", go("/account/settings"))]}
         {row(TrendingUp, "الأكثر مشاهدة", go("/trending"))}
+        {row(Scale, "المرشد العقاري", go("/guide"))}
         {row(ShieldCheck, "نصائح الأمان", page("/safety"))}
         {row(FileText, "الشروط والخصوصية", page("/terms"))}
         {row(MessageSquare, "اتصل بنا", page("/contact"))}

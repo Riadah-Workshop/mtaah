@@ -58,6 +58,10 @@ export default function RootLayout() {
           <Stack.Screen name="user/[id]" options={{ title: "البائع" }} />
           <Stack.Screen name="messages/[id]" options={{ title: "المحادثة" }} />
           <Stack.Screen name="trending" options={{ title: "الأكثر مشاهدة" }} />
+          <Stack.Screen name="guide/index" options={{ title: "المرشد العقاري" }} />
+          <Stack.Screen name="guide/check" options={{ title: "فحص أوراق العقار" }} />
+          <Stack.Screen name="guide/value" options={{ title: "سعر العقار في منطقتك" }} />
+          <Stack.Screen name="guide/tax" options={{ title: "حاسبة ضريبة البيع" }} />
           <Stack.Screen name="edit" options={{ title: "تعديل الإعلان" }} />
           <Stack.Screen name="login" options={{ title: "الدخول إلى متاح", presentation: "modal" }} />
           <Stack.Screen name="account/favorites" options={{ title: "المفضلة" }} />

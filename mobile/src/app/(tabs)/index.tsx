@@ -1,13 +1,13 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { Bell, Search } from "lucide-react-native";
+import { Bell, ChevronLeft, Scale, Search } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Home, ListingCard, Page } from "@shared/types";
 import { CategoryIcon } from "@/components/category-icon";
 import { Rail } from "@/components/listing-card";
 import { ListingGrid } from "@/components/listing-grid";
-import { Empty, IconBtn, Logo, Mark, T, Title } from "@/components/ui";
+import { Card, Empty, IconBtn, Logo, Mark, T, Title } from "@/components/ui";
 import { api, query } from "@/lib/api";
 import { useCatalog, useMe } from "@/lib/hooks";
 import { useColors } from "@/lib/theme";
@@ -51,6 +51,13 @@ export default function HomeScreen() {
           </Pressable>
         ))}
       </View>
+      <Pressable accessibilityRole="link" onPress={() => router.push("/guide")} style={{ paddingHorizontal: 16 }}>
+        <Card style={{ flexDirection: "row", alignItems: "center" }}>
+          <Scale size={28} color={c.brand} />
+          <View style={{ flex: 1 }}><T bold>تشتري عقارًا أو تبيعه؟</T><T size={14} color="muted">افحص الطابو والوكالة والعقد، واعرف الضريبة وسعر المنطقة.</T></View>
+          <ChevronLeft size={20} color={c.muted} />
+        </Card>
+      </Pressable>
       {home.data && home.data.trending.length > 0 && <View style={{ gap: 6 }}><Head title="الأكثر مشاهدة هذا الأسبوع" onPress={() => router.push("/trending")} /><Rail items={home.data.trending} ranked /></View>}
       {home.data && home.data.free.length > 0 && <View style={{ gap: 6 }}><Head title="متاح مجانًا" onPress={() => router.push({ pathname: "/search", params: { price: "free" } })} /><Rail items={home.data.free} /></View>}
       <Head title="متاح الآن" onPress={() => router.push("/search")} />

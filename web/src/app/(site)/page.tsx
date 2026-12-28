@@ -1,3 +1,4 @@
+import { ChevronLeft, Scale } from "lucide-react";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/icons";
 import { GRID, ListingCard, Rail } from "@/components/listing-card";
@@ -41,6 +42,15 @@ export default async function HomePage() {
             ))}
           </ul>
         </section>
+
+        <Link href="/guide" className="card group flex items-center gap-4 p-5 hover:border-brand">
+          <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-soft text-brand"><Scale className="size-7" aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-lg font-semibold md:text-xl">تشتري عقارًا أو تبيعه؟</span>
+            <span className="block text-muted">افحص الطابو والوكالة والعقد وفق القانون السوري، واعرف الضريبة وسعر المنطقة. مجانًا.</span>
+          </span>
+          <ChevronLeft className="size-5 shrink-0 text-muted" aria-hidden />
+        </Link>
 
         {data.trending.length > 0 && <section><SectionHead title="الأكثر مشاهدة هذا الأسبوع" href="/trending" /><Rail items={data.trending} ranked /></section>}
         {data.free.length > 0 && <section><SectionHead title="متاح مجانًا" href="/search?price=free" /><Rail items={data.free} /></section>}

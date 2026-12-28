@@ -2,6 +2,8 @@
  * أقسام متاح وحقول كل قسم. هذا الملف هو البذرة: تُنسخ الأقسام إلى قاعدة
  * البيانات عند التهيئة، ثم تُدار من لوحة الإدارة.
  */
+import { LAND_USES } from "./property-money";
+
 export type FieldDef = {
   key: string;
   label: string;
@@ -29,6 +31,7 @@ const years = Array.from({ length: 48 }, (_, i) => String(2027 - i));
 const deal: FieldDef = { key: "deal", label: "نوع العرض", type: "select", options: ["للبيع", "للإيجار"], filter: true, card: true };
 const area: FieldDef = { key: "area", label: "المساحة", type: "number", unit: "م²", filter: true, card: true };
 const deed: FieldDef = { key: "deed", label: "نوع الملكية", type: "select", options: ["طابو أخضر", "حكم محكمة", "عقد بيع قطعي", "طابو زراعي", "إسكان", "غير ذلك"], filter: true };
+const landUse: FieldDef = { key: "use", label: "صفة الأرض", type: "select", options: LAND_USES, filter: true, card: true };
 const home: FieldDef[] = [
   deal,
   { key: "rooms", label: "الغرف", type: "select", options: ["1", "2", "3", "4", "5", "6+"], unit: "غرف", filter: true, card: true },
@@ -57,7 +60,7 @@ export const CATEGORY_SEED: CategorySeed[] = [
     children: [
       { id: "apartments", nameAr: "شقق", fields: home },
       { id: "houses", nameAr: "بيوت وفلل", fields: home },
-      { id: "land", nameAr: "أراضٍ" },
+      { id: "land", nameAr: "أراضٍ", fields: [deal, area, landUse, deed] },
       { id: "farms", nameAr: "مزارع" },
       { id: "shops", nameAr: "محلات تجارية" },
       { id: "offices", nameAr: "مكاتب وعيادات" },

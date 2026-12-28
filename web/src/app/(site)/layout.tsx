@@ -20,6 +20,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <nav aria-label="روابط رئيسية" className="hidden flex-1 gap-1 font-semibold md:flex">
             <Link href="/search" className="rounded-xl px-3 py-2 hover:bg-soft">تصفّح الإعلانات</Link>
             <Link href="/trending" className="rounded-xl px-3 py-2 hover:bg-soft">الأكثر مشاهدة</Link>
+            <Link href="/guide" className="rounded-xl px-3 py-2 hover:bg-soft">المرشد العقاري</Link>
           </nav>
           <span className="flex-1 md:hidden" />
           <ThemeToggle />
@@ -44,6 +45,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </div>
           <nav aria-label="روابط الموقع">
             <ul className="grid grid-cols-2 gap-x-10 md:grid-cols-3">
+              <li><Link href="/guide" className="inline-block py-2 hover:underline">المرشد العقاري</Link></li>
               {PAGES.map((p) => <li key={p.slug}><Link href={`/${p.slug}`} className="inline-block py-2 hover:underline">{p.title}</Link></li>)}
               <li><Link href="/contact" className="inline-block py-2 hover:underline">اتصل بنا</Link></li>
             </ul>

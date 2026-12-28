@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CONDITIONS, LIMITS, PRICE_TYPES, REPORT_REASONS } from "@shared/catalog";
+import { presetFromListing } from "@shared/property-check";
+import { valueTypeOf } from "@shared/property-money";
 import { countListings, formatNumber, formatPrice, timeAgo } from "@shared/format";
 import type { ListingCard, ListingDetail } from "@shared/types";
 import { Gallery } from "@/components/gallery";
@@ -13,7 +15,7 @@ import { OwnerActions } from "@/components/owner-actions";
 import { showToast } from "@/components/toast";
 import { Avatar, Btn, Card, Chip, Err, Field, Pending, Sheet, Stars, StatusTag, T, Title } from "@/components/ui";
 import { API, api } from "@/lib/api";
-import { useAction, useGate } from "@/lib/hooks";
+import { useAction, useCatalog, useGate } from "@/lib/hooks";
 import { registerPush } from "@/lib/push";
 import { useColors } from "@/lib/theme";
 
@@ -30,6 +32,7 @@ export default function ListingScreen() {
 function Listing({ l, similar }: { l: ListingDetail; similar: ListingCard[] }) {
   const c = useColors();
   const { bottom } = useSafeAreaInsets();
+  const property = useCatalog().data?.categories.find((x) => x.id === l.categoryId)?.parentId === "real-estate";
   const { on, toggle } = useFavorite(l.id, l.favorited);
   const facts = [...(l.condition ? [{ key: "condition", label: "الحالة", value: CONDITIONS[l.condition] }] : []), ...l.attributes, { key: "place", label: "المكان", value: l.place }];
   const share = () => Share.share({ message: Platform.OS === "ios" ? `${l.title} | متاح` : `${l.title} | متاح\n${API}/listing/${l.id}`, url: `${API}/listing/${l.id}` }).catch(() => {});
@@ -64,6 +67,16 @@ function Listing({ l, similar }: { l: ListingDetail; similar: ListingCard[] }) {
               <ChevronLeft size={20} color={c.muted} />
             </Card>
           </Pressable>
+          {property && l.rawAttributes.deal !== "للإيجار" && !l.isOwner && (
+            <Card>
+              <Title size={18}>قبل أن تدفع</Title>
+              <T size={14} color="muted">افحص أوراق العقار بأسئلة قصيرة مبنية على القانون السوري، وقارن السعر بالمنطقة.</T>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <Btn small kind="soft" style={{ flex: 1 }} label="افحص الأوراق" onPress={() => router.push({ pathname: "/guide/check", params: presetFromListing(l) })} />
+                <Btn small kind="line" style={{ flex: 1 }} label="قارن السعر" onPress={() => router.push({ pathname: "/guide/value", params: { type: valueTypeOf(l.categoryId, l.rawAttributes.use), place: l.placeIds.at(-1), name: l.place } })} />
+              </View>
+            </Card>
+          )}
           <View style={{ flexDirection: "row", gap: 12, backgroundColor: c["warn-soft"], borderRadius: 18, padding: 14 }}><ShieldCheck size={24} color={c.warn} /><T size={14} style={{ flex: 1 }}>التقِ البائع في مكان عام، وعاين قبل الدفع، ولا تحوّل عربونًا مسبقًا.</T></View>
         </View>
         {similar.length > 0 && <View style={{ gap: 8 }}><Title size={19} style={{ paddingHorizontal: 16 }}>إعلانات مشابهة</Title><Rail items={similar} /></View>}

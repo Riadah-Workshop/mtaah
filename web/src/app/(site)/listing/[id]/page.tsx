@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { ChevronLeft, Eye, Heart, MapPin, ShieldCheck } from "lucide-react";
+import { ChevronLeft, Eye, Heart, MapPin, Scale, ShieldCheck } from "lucide-react";
 import { FavoriteButton } from "@/components/favorite-button";
 import { Gallery } from "@/components/gallery";
 import { ContactSeller, ReportButton, ShareButton, ViewTracker } from "@/components/listing-actions";
@@ -10,8 +10,11 @@ import { ListingPhoto, Rail } from "@/components/listing-card";
 import { OwnerActions } from "@/components/owner-actions";
 import { Avatar, SectionHead, Stars, StatusTag } from "@/components/ui";
 import { env } from "@/lib/env";
+import { searchHref } from "@/lib/query";
 import { jsonLd } from "@/lib/seo";
 import { CONDITIONS, PRICE_TYPES } from "@shared/catalog";
+import { presetFromListing } from "@shared/property-check";
+import { valueTypeOf } from "@shared/property-money";
 import { countListings, formatNumber, formatPrice, timeAgo } from "@shared/format";
 import { getCategories } from "@/server/catalog";
 import { ApiError } from "@/server/errors";
@@ -109,6 +112,16 @@ export default async function ListingPage({ params }: PageProps<"/listing/[id]">
               <ChevronLeft className="size-5 text-muted" aria-hidden />
             </Link>
           </div>
+          {root?.id === "real-estate" && l.rawAttributes.deal !== "للإيجار" && !l.isOwner && (
+            <div className="card space-y-3 p-5">
+              <h2 className="flex items-center gap-2 text-lg"><Scale className="size-5 text-brand" aria-hidden />قبل أن تدفع</h2>
+              <p className="text-sm text-muted">افحص أوراق العقار بأسئلة قصيرة مبنية على القانون السوري، وقارن السعر بالمنطقة.</p>
+              <div className="flex flex-wrap gap-2">
+                <Link href={searchHref(presetFromListing(l), "/guide/check")} className="btn btn-soft flex-1">افحص الأوراق</Link>
+                <Link href={searchHref({ type: valueTypeOf(l.categoryId, l.rawAttributes.use), place: l.placeIds.at(-1) }, "/guide/value")} className="btn btn-line flex-1">قارن السعر</Link>
+              </div>
+            </div>
+          )}
           <div className="flex gap-3 rounded-2xl bg-warn-soft p-4 text-sm">
             <ShieldCheck className="size-6 shrink-0 text-warn" aria-hidden />
             <p>التقِ البائع في مكان عام، وعاين قبل الدفع، ولا تحوّل عربونًا مسبقًا. <Link href="/safety" className="link">نصائح الأمان</Link></p>

@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const roots = categories.filter((c) => !c.parentId);
   const url = (path: string) => ({ url: `${env.APP_URL}${path}` });
   return [
-    url("/"), url("/trending"), url("/search"), url("/contact"), ...PAGES.map((p) => url(`/${p.slug}`)),
+    url("/"), url("/trending"), url("/search"), ...["", "/check", "/value", "/tax"].map((p) => url(`/guide${p}`)), url("/contact"), ...PAGES.map((p) => url(`/${p.slug}`)),
     ...categories.map((c) => url(`/search?category=${c.id}`)), ...places.map((p) => url(`/search?place=${p.id}`)),
     ...roots.flatMap((c) => places.map((p) => url(`/search?category=${c.id}&amp;place=${p.id}`))),
     ...listings.map((l) => ({ ...url(`/listing/${l.id}`), lastModified: l.at })),
